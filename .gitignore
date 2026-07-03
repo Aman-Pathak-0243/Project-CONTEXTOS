@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Test / coverage artifacts
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# Spike vendored engine (downloaded, not committed)
+spike/vendor/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.log

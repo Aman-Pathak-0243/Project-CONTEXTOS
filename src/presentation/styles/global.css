@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base element styling driven entirely by tokens (ADR-0006). */
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Keyboard focus is always visible; pointer clicks do not show noisy rings (WCAG 2.4.7). */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-sm);
+  }
+
+  ::selection {
+    background-color: var(--color-selection);
+  }
+
+  /* Honor reduced-motion: strip non-essential animation (WCAG 2.3.3 / prefers-reduced-motion). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Skip-to-content link: visually hidden until focused (WCAG 2.4.1). */
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: var(--radius-md);
+    top: -3rem;
+    z-index: 500;
+    background-color: var(--color-action);
+    color: var(--color-action-foreground);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    transition: top var(--ease-standard) 120ms;
+  }
+
+  .skip-link:focus {
+    top: var(--radius-md);
+  }
+}

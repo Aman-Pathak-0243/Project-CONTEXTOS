@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ADR-0004 spike — SQLite-Wasm (OPFS) + FTS5</title>
+  </head>
+  <body>
+    <h1>ADR-0004 persistence/retrieval spike</h1>
+    <pre id="log">running…</pre>
+    <script type="module">
+      // OPFS synchronous access handles are Worker-only (per spec), so the SQLite/OPFS engine runs
+      // in a dedicated Worker — exactly the topology ADR-0004 prescribes (heavy work off the main
+      // thread). The Worker posts its findings back for the Playwright driver to read.
+      const worker = new Worker('./spike-worker.mjs', { type: 'module' });
+      worker.onmessage = (event) => {
+        window.__SPIKE__ = event.data;
+        document.getElementById('log').textContent = JSON.stringify(event.data, null, 2);
+      };
+      worker.onerror = (event) => {
+        window.__SPIKE__ = { ok: false, error: `worker error: ${event.message}` };
+      };
+    </script>
+  </body>
+</html>

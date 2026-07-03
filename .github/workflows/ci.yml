@@ -1,0 +1,72 @@
+name: CI
+
+# Enforces the Permanent Runnable Rule by machinery (ADR-0009): the pipeline runs the Quality-Gate
+# core in cheapest-first order — lint → typecheck → test → build — and must be green to merge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable pnpm via Corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      # 1) lint — ESLint (correctness + import-boundary/Dependency Rule) + Prettier check
+      - name: Lint
+        run: pnpm lint
+
+      # 2) typecheck — strict tsc --noEmit (a type error fails the build; the bundler does not check types)
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # 3) test — Vitest unit/component + coverage floors (Testing gate)
+      - name: Test
+        run: pnpm test:coverage
+
+      # 4) build — Vite static-asset build (backs the always-green, always-demoable main)
+      - name: Build
+        run: pnpm build
+
+      # Security gate: dependency vulnerability scan (SECURITY.md). Advisory for now — reported,
+      # not blocking — until the advisory baseline is triaged; tighten to blocking in a later slice.
+      - name: Dependency audit (advisory)
+        run: pnpm audit --prod || true
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable pnpm via Corepack
+        run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # End-to-end capture→persist→retrieve journey on all three engines (ADR-0007, ADR-0011):
+      # Chromium/Firefox run the primary SQLite/OPFS store; WebKit runs the Dexie fallback.
+      - name: E2E (Playwright)
+        run: pnpm e2e

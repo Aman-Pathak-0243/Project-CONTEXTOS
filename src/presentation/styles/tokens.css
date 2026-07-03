@@ -1,0 +1,84 @@
+/*
+ * Design tokens (ADR-0006 / UI_DESIGN_SYSTEM.md) as CSS custom properties — the single source of
+ * truth for visual values. Components consume these via token-backed Tailwind utilities and never
+ * use raw hex/px literals. Light is the default on :root; dark is a second mapping of the same
+ * roles on :root[data-theme="dark"], so re-theming needs no component re-render.
+ *
+ * Values are placeholders (illustrative, per UI_DESIGN_SYSTEM.md) pending a deliberate brand pass;
+ * the indirection is what matters, not the exact hexes. A reference/primitive token tier is a
+ * documented future refinement.
+ */
+
+:root {
+  /* Color — semantic roles (light) */
+  --color-bg: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-text-primary: #0f1419;
+  --color-text-secondary: #4a5568;
+  --color-text-muted: #6b7280;
+  --color-border: #e4e7ec;
+  --color-action: #2563eb;
+  --color-action-foreground: #ffffff;
+  --color-action-hover: #1d4ed8;
+  --color-focus-ring: #2563eb;
+  --color-selection: #eff4ff;
+  --color-search-match: #fef08a;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b42318;
+  --color-info: #0e7490;
+  --color-overlay: rgba(16, 24, 40, 0.5);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Elevation (light) */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --elevation-2: 0 4px 12px rgba(16, 24, 40, 0.1);
+  --elevation-3: 0 12px 32px rgba(16, 24, 40, 0.16);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+
+  /* Focus-ring geometry */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #0b0d10;
+  --color-surface: #14171c;
+  --color-surface-raised: #1b1f26;
+  --color-text-primary: #f2f4f7;
+  --color-text-secondary: #b4bcc8;
+  --color-text-muted: #8b94a3;
+  --color-border: #2a2f38;
+  --color-action: #60a5fa;
+  --color-action-foreground: #0b0d10;
+  --color-action-hover: #93c5fd;
+  --color-focus-ring: #93c5fd;
+  --color-selection: #1e2a44;
+  --color-search-match: #5b4b00;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-info: #38bdf8;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+
+  /* Dark expresses elevation via surface tint + border, not heavy shadows. */
+  --elevation-1: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --elevation-2: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --elevation-3: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
